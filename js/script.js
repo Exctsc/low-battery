@@ -57,6 +57,32 @@ function updateBattery() {
   }
 }
 
+// EVERY input goes through this function and costs battery
+function userDidSomething(event) {
+  // the intro and the rest scene are free
+  if (currentScene == 0 || currentScene == 5) {
+    return;
+  }
+
+  // different actions cost different amounts
+  let cost = 0;
+  if (event.type == "click" || event.type == "touchstart") {
+    cost = 4;
+  } else if (event.type == "keydown") {
+    cost = 1;
+  } else if (event.type == "wheel") {
+    cost = 0.5;
+  } else if (event.type == "mousemove") {
+    cost = 0.05; // tiny, but mousemove fires a LOT
+  }
+
+  battery = battery - cost;
+  if (battery < 0) {
+    battery = 0;
+  }
+  updateBattery();
+}
+
 // TEMPORARY: arrow key to test the scenes (will be replaced later)
 function testNext(event) {
   if (event.key == "ArrowRight" && currentScene < scenes.length - 1) {
@@ -67,3 +93,9 @@ function testNext(event) {
 // EVENT LISTENERS
 startBtn.addEventListener("click", startWeek);
 document.addEventListener("keydown", testNext);
+
+document.addEventListener("click", userDidSomething);
+document.addEventListener("keydown", userDidSomething);
+document.addEventListener("wheel", userDidSomething);
+document.addEventListener("mousemove", userDidSomething);
+document.addEventListener("touchstart", userDidSomething);
