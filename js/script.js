@@ -6,6 +6,7 @@ let scenes = document.getElementsByClassName("scene");
 let startBtn = document.querySelector("#startBtn");
 let batteryFill = document.querySelector("#battery-fill");
 let batteryText = document.querySelector("#battery-text");
+let batteryStatus = document.querySelector("#battery-status");
 
 // VARIABLES
 let currentScene = 0; // 0 = intro, 1 = Monday ... 5 = rest
@@ -14,6 +15,11 @@ let battery = 100;
 // how much battery drains every tick (10 ticks a second), one number per scene
 // intro and rest don't drain. each day of the week drains faster than the last.
 let drainRates = [0, 0.1, 0.2, 0.3, 0.45, 0];
+
+// staying still recharges you
+let resting = false;
+let idleTimer;
+let restDelay = 5000; // how long (ms) you have to do nothing before you start recharging
 
 // FUNCTIONS
 
@@ -24,6 +30,11 @@ function showScene(number) {
   }
   scenes[number].className = "scene active";
   currentScene = number;
+
+  // the week scenes (1 to 4) start the idle timer straight away
+  if (currentScene >= 1 && currentScene <= 4) {
+    resetIdleTimer();
+  }
 }
 
 function startWeek() {
@@ -31,15 +42,44 @@ function startWeek() {
   setInterval(tick, 100); // run tick() 10 times a second
 }
 
-// runs 10 times a second: drain the battery a little
+// runs 10 times a second: drain the battery, or charge it if you're resting
 function tick() {
-  battery = battery - drainRates[currentScene];
+  if (resting) {
+    battery = battery + 1;
+
+    // fully charged: you made it through this day
+    if (battery >= 100) {
+      battery = 100;
+      finishResting();
+    }
+  } else {
+    battery = battery - drainRates[currentScene];
+  }
 
   if (battery < 0) {
     battery = 0;
   }
 
   updateBattery();
+}
+
+// start (or restart) the countdown to resting
+function resetIdleTimer() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(startResting, restDelay);
+}
+
+// you did nothing for 5 seconds
+function startResting() {
+  resting = true;
+  batteryStatus.textContent = "recharging...";
+}
+
+// fully charged: stop resting and move to the next scene
+function finishResting() {
+  resting = false;
+  batteryStatus.textContent = "";
+  showScene(currentScene + 1);
 }
 
 // make the battery in the corner match the battery variable
@@ -81,19 +121,15 @@ function userDidSomething(event) {
     battery = 0;
   }
   updateBattery();
-}
 
-// TEMPORARY: arrow key to test the scenes (will be replaced later)
-function testNext(event) {
-  if (event.key == "ArrowRight" && currentScene < scenes.length - 1) {
-    showScene(currentScene + 1);
-  }
+  // doing anything stops you resting and restarts the countdown
+  resting = false;
+  batteryStatus.textContent = "";
+  resetIdleTimer();
 }
 
 // EVENT LISTENERS
 startBtn.addEventListener("click", startWeek);
-document.addEventListener("keydown", testNext);
-
 document.addEventListener("click", userDidSomething);
 document.addEventListener("keydown", userDidSomething);
 document.addEventListener("wheel", userDidSomething);
