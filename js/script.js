@@ -3,6 +3,7 @@
 
 // ELEMENTS
 let scenes = document.getElementsByClassName("scene");
+let scenesBox = document.querySelector("#scenes");
 let startBtn = document.querySelector("#startBtn");
 let batteryFill = document.querySelector("#battery-fill");
 let batteryText = document.querySelector("#battery-text");
@@ -115,11 +116,27 @@ function updateBattery() {
   } else {
     batteryFill.style.backgroundColor = "#ff3b30";
   }
+
+  // less battery = the whole week loses its colour and gets darker
+  // e.g. 40% battery -> saturate(40%) brightness(76%)
+  let brightness = 60 + battery * 0.4;
+  scenesBox.style.filter = "saturate(" + battery + "%) brightness(" + brightness + "%)";
+
+  // give the body ONE state class so the CSS knows how to look
+  if (resting) {
+    document.body.className = "resting";
+  } else if (battery == 0) {
+    document.body.className = "dead";
+  } else if (battery < 25) {
+    document.body.className = "low";
+  } else {
+    document.body.className = "";
+  }
 }
 
 // runs every second: roll a random number to decide if a notification shows up
 function maybeShowPopup() {
-  if (resting) {
+  if (resting || battery == 0) {
     return;
   }
 

@@ -8,6 +8,13 @@ body {
 
 /* SCENES */
 
+#scenes {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  transition: filter 0.3s;
+}
+
 /* every scene sits on top of each other and fills the screen */
 .scene {
   position: absolute;
@@ -56,6 +63,28 @@ button {
   margin-top: 30px;
   width: fit-content;
   cursor: pointer;
+}
+
+/* each scene has its own colour */
+#monday {
+  background: linear-gradient(160deg, #f7b733, #fc4a1a);
+}
+
+#midterms {
+  background: linear-gradient(160deg, #3a7bd5, #2b4c7e);
+}
+
+#group {
+  background: linear-gradient(160deg, #8e2de2, #4a00e0);
+}
+
+#late {
+  background: linear-gradient(160deg, #141e30, #243b55);
+}
+
+#rest {
+  background: linear-gradient(160deg, #a1ffce, #faffd1);
+  color: #1a1a1a;
 }
 
 /* BATTERY */
@@ -151,4 +180,66 @@ button {
     transform: scale(1);
     opacity: 1;
   }
+}
+
+/* LOW BATTERY: the text starts shaking */
+.low h2 {
+  animation: shake 0.3s infinite;
+}
+
+.low .line {
+  animation: flicker 1.5s infinite;
+}
+
+@keyframes shake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3px, 2px); }
+  50% { transform: translate(3px, -2px); }
+  75% { transform: translate(-2px, -3px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes flicker {
+  0% { opacity: 0.8; }
+  50% { opacity: 0.2; }
+  100% { opacity: 0.8; }
+}
+
+/* RESTING: the battery glows */
+.resting #battery-fill {
+  animation: glow 1.2s infinite;
+}
+
+@keyframes glow {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+/* DEAD: black screen on top of everything */
+#dead {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000000;
+  color: #ff3b30;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 22px;
+  z-index: 8;
+}
+
+.dead #dead {
+  display: flex;
+}
+
+#dead .big {
+  font-size: 120px;
+  font-weight: bold;
+  margin: 0;
 }
