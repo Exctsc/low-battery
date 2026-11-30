@@ -7,6 +7,7 @@ let startBtn = document.querySelector("#startBtn");
 let batteryFill = document.querySelector("#battery-fill");
 let batteryText = document.querySelector("#battery-text");
 let batteryStatus = document.querySelector("#battery-status");
+let popupBox = document.querySelector("#popups");
 
 // VARIABLES
 let currentScene = 0; // 0 = intro, 1 = Monday ... 5 = rest
@@ -21,6 +22,20 @@ let resting = false;
 let idleTimer;
 let restDelay = 5000; // how long (ms) you have to do nothing before you start recharging
 
+// NOTIFICATIONS
+// chance of a new notification every second, one number per scene
+let popupChances = [0, 0.15, 0.35, 0.55, 0.7, 0];
+
+// what the notifications say, one list per scene
+let messages = [
+  [],
+  ["Reminder: lecture in 10 min", "Club meeting moved to 5:30", "New announcement on Quercus", "Can anyone cover my shift?"],
+  ["Quiz closes at 11:59 PM", "3 new emails", "Midterm room changed", "Did you do the readings?", "Lab due tonight"],
+  ["Group chat (147)", "can someone just start the doc", "@everyone meeting in 5", "who's presenting??", "Group chat (148)"],
+  ["Still up?", "Screen time: 9h 12m", "Alarm set for 7:00 AM", "One more episode?", "Battery low"],
+  []
+];
+
 // FUNCTIONS
 
 // show one scene and hide the rest
@@ -31,6 +46,9 @@ function showScene(number) {
   scenes[number].className = "scene active";
   currentScene = number;
 
+  // new scene, clear the old notifications
+  popupBox.innerHTML = "";
+
   // the week scenes (1 to 4) start the idle timer straight away
   if (currentScene >= 1 && currentScene <= 4) {
     resetIdleTimer();
@@ -40,6 +58,7 @@ function showScene(number) {
 function startWeek() {
   showScene(1);
   setInterval(tick, 100); // run tick() 10 times a second
+  setInterval(maybeShowPopup, 1000); // maybe add a notification every second
 }
 
 // runs 10 times a second: drain the battery, or charge it if you're resting
@@ -73,6 +92,7 @@ function resetIdleTimer() {
 function startResting() {
   resting = true;
   batteryStatus.textContent = "recharging...";
+  popupBox.innerHTML = ""; // resting means the notifications go quiet
 }
 
 // fully charged: stop resting and move to the next scene
@@ -95,6 +115,40 @@ function updateBattery() {
   } else {
     batteryFill.style.backgroundColor = "#ff3b30";
   }
+}
+
+// runs every second: roll a random number to decide if a notification shows up
+function maybeShowPopup() {
+  if (resting) {
+    return;
+  }
+
+  // e.g. on Friday the chance is 0.55, so about every other second
+  if (Math.random() < popupChances[currentScene]) {
+    makePopup();
+  }
+}
+
+// build a notification and put it somewhere random on the screen
+function makePopup() {
+  let list = messages[currentScene];
+  let randomIndex = Math.floor(Math.random() * list.length);
+
+  let popup = document.createElement("div");
+  popup.className = "popup";
+  popup.innerHTML = list[randomIndex];
+
+  // random spot (in %) so it works on any screen size
+  popup.style.left = Math.random() * 70 + "%";
+  popup.style.top = Math.random() * 70 + 10 + "%";
+
+  popup.addEventListener("click", closePopup);
+  popupBox.appendChild(popup);
+}
+
+// clicking a notification gets rid of it (but the click still costs battery)
+function closePopup(event) {
+  event.target.remove();
 }
 
 // EVERY input goes through this function and costs battery
