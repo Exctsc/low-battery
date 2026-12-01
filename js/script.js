@@ -9,6 +9,9 @@ let batteryFill = document.querySelector("#battery-fill");
 let batteryText = document.querySelector("#battery-text");
 let batteryStatus = document.querySelector("#battery-status");
 let popupBox = document.querySelector("#popups");
+let hum = document.querySelector("#hum");
+let ping = document.querySelector("#ping");
+let calm = document.querySelector("#calm");
 
 // VARIABLES
 let currentScene = 0; // 0 = intro, 1 = Monday ... 5 = rest
@@ -59,6 +62,11 @@ function showScene(number) {
     batteryStatus.textContent = "";
     clearTimeout(idleTimer);
     updateBattery();
+
+    // the stressful hum stops and the calm music starts
+    hum.pause();
+    calm.currentTime = 0;
+    calm.play();
   }
 
   // the week scenes (1 to 4) start the idle timer straight away
@@ -68,6 +76,10 @@ function showScene(number) {
 }
 
 function startWeek() {
+  // browsers only allow sound after a click, so the start button starts the hum
+  hum.volume = 0;
+  hum.play();
+
   showScene(1);
   setInterval(tick, 100); // run tick() 10 times a second
   setInterval(maybeShowPopup, 1000); // maybe add a notification every second
@@ -133,6 +145,10 @@ function updateBattery() {
   let brightness = 60 + battery * 0.4;
   scenesBox.style.filter = "saturate(" + battery + "%) brightness(" + brightness + "%)";
 
+  // less battery = louder hum (volume has to be between 0 and 1)
+  // e.g. 30% battery -> volume 0.7
+  hum.volume = (100 - battery) / 100;
+
   // give the body ONE state class so the CSS knows how to look
   if (resting) {
     document.body.className = "resting";
@@ -172,6 +188,10 @@ function makePopup() {
 
   popup.addEventListener("click", closePopup);
   popupBox.appendChild(popup);
+
+  // play the ping from the start every time
+  ping.currentTime = 0;
+  ping.play();
 }
 
 // clicking a notification gets rid of it (but the click still costs battery)
