@@ -29,13 +29,14 @@ body {
   justify-content: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 1.5s;
+  transition: opacity 0.6s; /* the old scene fades out quickly */
 }
 
 /* the active scene is the only one you can see */
 .scene.active {
   opacity: 1;
   pointer-events: auto;
+  transition: opacity 1s 0.5s; /* the new scene waits 0.5s, then fades in */
 }
 
 .time {
@@ -47,7 +48,7 @@ body {
 
 h1,
 h2 {
-  font-size: 56px;
+  font-size: clamp(32px, 6vw, 56px); /* shrinks on small screens */
   max-width: 900px;
   margin: 10px 0;
 }
@@ -277,4 +278,44 @@ button {
   font-size: 120px;
   font-weight: bold;
   margin: 0;
+}
+
+/* PHONES AND SMALL SCREENS */
+@media (max-width: 700px) {
+  .scene {
+    padding: 28px;
+  }
+
+  .line {
+    font-size: 18px;
+  }
+
+  #battery {
+    top: 18px;
+    right: 18px;
+  }
+
+  #battery-body {
+    width: 64px;
+    height: 28px;
+  }
+
+  #battery-status {
+    top: 54px;
+    right: 18px;
+  }
+
+  #days {
+    left: 28px;
+    bottom: 24px;
+  }
+
+  .popup {
+    width: 80%;
+    box-sizing: border-box;
+  }
+
+  #dead .big {
+    font-size: 80px;
+  }
 }

@@ -205,7 +205,12 @@ function makePopup() {
   popup.innerHTML = list[randomIndex];
 
   // random spot (in %) so it works on any screen size
-  popup.style.left = Math.random() * 70 + "%";
+  // on a phone the notification is 80% wide, so it can only move 10% sideways
+  let maxLeft = 70;
+  if (window.innerWidth < 700) {
+    maxLeft = 10;
+  }
+  popup.style.left = Math.random() * maxLeft + "%";
   popup.style.top = Math.random() * 70 + 10 + "%";
 
   popup.addEventListener("click", closePopup);
