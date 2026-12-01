@@ -5,6 +5,8 @@
 let scenes = document.getElementsByClassName("scene");
 let scenesBox = document.querySelector("#scenes");
 let startBtn = document.querySelector("#startBtn");
+let againBtn = document.querySelector("#againBtn");
+let days = document.getElementsByClassName("day");
 let batteryFill = document.querySelector("#battery-fill");
 let batteryText = document.querySelector("#battery-text");
 let batteryStatus = document.querySelector("#battery-status");
@@ -51,6 +53,18 @@ function showScene(number) {
   scenes[number].className = "scene active";
   currentScene = number;
 
+  // update the days at the bottom (Mon is scene 1, Wed is scene 2...)
+  for (let i = 0; i < days.length; i++) {
+    let dayScene = i + 1;
+    if (dayScene < currentScene) {
+      days[i].className = "day done";
+    } else if (dayScene == currentScene) {
+      days[i].className = "day now";
+    } else {
+      days[i].className = "day";
+    }
+  }
+
   // new scene, clear the old notifications and typed letters
   popupBox.innerHTML = "";
   typed = "";
@@ -83,6 +97,14 @@ function startWeek() {
   showScene(1);
   setInterval(tick, 100); // run tick() 10 times a second
   setInterval(maybeShowPopup, 1000); // maybe add a notification every second
+}
+
+// from the rest scene, go back to Monday
+function runAgain() {
+  calm.pause();
+  hum.play();
+  battery = 100;
+  showScene(1);
 }
 
 // runs 10 times a second: drain the battery, or charge it if you're resting
@@ -242,6 +264,7 @@ function userDidSomething(event) {
 
 // EVENT LISTENERS
 startBtn.addEventListener("click", startWeek);
+againBtn.addEventListener("click", runAgain);
 document.addEventListener("click", userDidSomething);
 document.addEventListener("keydown", userDidSomething);
 document.addEventListener("wheel", userDidSomething);
