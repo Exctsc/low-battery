@@ -1,5 +1,5 @@
 body {
-  font-family: Arial, sans-serif;
+  font-family: "Space Grotesk", Arial, sans-serif;
   background-color: #0d0d10;
   color: #f2f2f2;
   margin: 0;
@@ -40,6 +40,7 @@ body {
 }
 
 .time {
+  font-family: "Space Mono", monospace;
   text-transform: uppercase;
   letter-spacing: 3px;
   font-size: 14px;
@@ -65,11 +66,27 @@ h2 {
 }
 
 button {
+  font-family: "Space Grotesk", Arial, sans-serif;
   font-size: 18px;
   padding: 14px 28px;
   margin-top: 30px;
   width: fit-content;
   cursor: pointer;
+  color: inherit;
+  background-color: transparent;
+  border: 2px solid currentColor;
+  border-radius: 40px;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+button:hover {
+  background-color: #f2f2f2;
+  color: #0d0d10;
+}
+
+#rest button:hover {
+  background-color: #1a1a1a;
+  color: #faffd1;
 }
 
 /* each scene has its own colour */
@@ -124,6 +141,7 @@ button {
 }
 
 #battery-text {
+  font-family: "Space Mono", monospace;
   font-size: 20px;
   font-weight: bold;
   margin: 0;
@@ -201,6 +219,7 @@ button {
 }
 
 .day {
+  font-family: "Space Mono", monospace;
   font-size: 14px;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -250,6 +269,16 @@ button {
   0% { opacity: 1; }
   50% { opacity: 0.4; }
   100% { opacity: 1; }
+}
+
+/* CALM (the rest scene is light, so the battery and days turn dark) */
+.calm #battery-body {
+  border-color: #1a1a1a;
+}
+
+.calm #battery-text,
+.calm .day {
+  color: #1a1a1a;
 }
 
 /* DEAD: black screen on top of everything */

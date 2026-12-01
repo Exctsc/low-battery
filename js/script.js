@@ -172,7 +172,9 @@ function updateBattery() {
   hum.volume = (100 - battery) / 100;
 
   // give the body ONE state class so the CSS knows how to look
-  if (resting) {
+  if (currentScene == 5) {
+    document.body.className = "calm";
+  } else if (resting) {
     document.body.className = "resting";
   } else if (battery == 0) {
     document.body.className = "dead";
@@ -185,7 +187,8 @@ function updateBattery() {
 
 // runs every second: roll a random number to decide if a notification shows up
 function maybeShowPopup() {
-  if (resting || battery == 0) {
+  // no notifications while resting, at 0%, or if the screen is already full
+  if (resting || battery == 0 || popupBox.children.length >= 10) {
     return;
   }
 
@@ -228,8 +231,8 @@ function closePopup(event) {
 
 // EVERY input goes through this function and costs battery
 function userDidSomething(event) {
-  // the intro and the rest scene are free
-  if (currentScene == 0 || currentScene == 5) {
+  // the intro, the rest scene and the buttons are free
+  if (currentScene == 0 || currentScene == 5 || event.target.tagName == "BUTTON") {
     return;
   }
 
