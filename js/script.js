@@ -21,6 +21,7 @@ let drainRates = [0, 0.1, 0.2, 0.3, 0.45, 0];
 // staying still recharges you
 let resting = false;
 let idleTimer;
+let typed = ""; // the letters the user has typed, to check for "sleep"
 let restDelay = 5000; // how long (ms) you have to do nothing before you start recharging
 
 // NOTIFICATIONS
@@ -47,8 +48,18 @@ function showScene(number) {
   scenes[number].className = "scene active";
   currentScene = number;
 
-  // new scene, clear the old notifications
+  // new scene, clear the old notifications and typed letters
   popupBox.innerHTML = "";
+  typed = "";
+
+  // the rest scene: fully charged, nothing drains, nothing to wait for
+  if (currentScene == 5) {
+    battery = 100;
+    resting = false;
+    batteryStatus.textContent = "";
+    clearTimeout(idleTimer);
+    updateBattery();
+  }
 
   // the week scenes (1 to 4) start the idle timer straight away
   if (currentScene >= 1 && currentScene <= 4) {
@@ -192,6 +203,16 @@ function userDidSomething(event) {
     battery = 0;
   }
   updateBattery();
+
+  // typing "sleep" anywhere in the week skips straight to the rest scene
+  if (event.type == "keydown") {
+    typed = typed + event.key.toLowerCase();
+
+    if (typed.includes("sleep")) {
+      showScene(5);
+      return;
+    }
+  }
 
   // doing anything stops you resting and restarts the countdown
   resting = false;
