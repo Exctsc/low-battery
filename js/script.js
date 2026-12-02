@@ -100,6 +100,10 @@ function showScene(number) {
 }
 
 function startWeek() {
+  // blur() takes the keyboard focus off the button. without this the hidden start button
+  // still had focus, so typing "sleep" got ignored and pressing space would start the week AGAIN
+  startBtn.blur();
+
   // browsers only allow sound after a click, so the start button starts the hum
   hum.volume = 0;
   hum.play();
@@ -115,6 +119,7 @@ function startWeek() {
 // IMPORTANT: don't call startWeek() again here. that makes a second setInterval
 // and the battery drains twice as fast (the intervals from the first time are still running)
 function runAgain() {
+  againBtn.blur(); // same focus thing as the start button
   calm.pause();
   hum.play();
   battery = 100;
@@ -282,8 +287,14 @@ function closePopup(event) {
 
 // EVERY input goes through this function and costs battery
 function userDidSomething(event) {
-  // the intro, the rest scene, the buttons and the volume slider are free
-  if (currentScene == 0 || currentScene == 5 || event.target.tagName == "BUTTON" || event.target.tagName == "INPUT") {
+  // the intro and the rest scene are free
+  if (currentScene == 0 || currentScene == 5) {
+    return;
+  }
+
+  // clicking or moving over the buttons and the volume slider is free too
+  // (but keys still count, otherwise typing "sleep" wouldn't work if a button has focus)
+  if (event.type != "keydown" && (event.target.tagName == "BUTTON" || event.target.tagName == "INPUT")) {
     return;
   }
 
