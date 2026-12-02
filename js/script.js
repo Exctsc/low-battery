@@ -144,9 +144,10 @@ function tick() {
 }
 
 // start (or restart) the countdown to resting
-// how this works: i never actually check if the user is still.
-// every time they do something this cancels the old countdown and starts a new one.
-// so if the countdown ever finishes, it means they did nothing for 5 seconds
+// how this works: i never actually check if the user is
+// still. every time they do something, this cancels the
+// old countdown and starts a new one. so if the countdown
+// ever finishes, it means they did nothing for 5 seconds
 function resetIdleTimer() {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(startResting, restDelay);
