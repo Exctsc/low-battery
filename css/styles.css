@@ -3,7 +3,7 @@ body {
   background-color: #0d0d10;
   color: #f2f2f2;
   margin: 0;
-  overflow: hidden;
+  overflow: hidden; /* no scrollbars, the whole site is one screen */
 }
 
 /* SCENES */
@@ -12,7 +12,7 @@ body {
   position: relative;
   width: 100%;
   height: 100vh;
-  transition: filter 0.3s;
+  transition: filter 0.3s; /* the js changes the filter, this makes it fade instead of jump */
 }
 
 /* every scene sits on top of each other and fills the screen */
@@ -21,14 +21,14 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
-  box-sizing: border-box;
+  height: 100vh; /* vh = % of the screen height, so 100vh is the full screen */
+  box-sizing: border-box; /* makes the padding go inside the 100% instead of adding to it */
   padding: 60px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   opacity: 0;
-  pointer-events: none;
+  pointer-events: none; /* so you can't click buttons on scenes you can't see */
   transition: opacity 0.6s; /* the old scene fades out quickly */
 }
 
@@ -37,6 +37,7 @@ body {
   opacity: 1;
   pointer-events: auto;
   transition: opacity 1s 0.5s; /* the new scene waits 0.5s, then fades in */
+  /* (without the 0.5s delay both scenes were half visible at the same time and the text overlapped) */
 }
 
 .time {
@@ -50,6 +51,7 @@ body {
 h1,
 h2 {
   font-size: clamp(32px, 6vw, 56px); /* shrinks on small screens */
+  /* clamp(smallest, ideal, biggest). 6vw = 6% of the screen width */
   max-width: 900px;
   margin: 10px 0;
 }
@@ -74,7 +76,7 @@ button {
   cursor: pointer;
   color: inherit;
   background-color: transparent;
-  border: 2px solid currentColor;
+  border: 2px solid currentColor; /* currentColor = whatever the text colour is, so it works on light and dark scenes */
   border-radius: 40px;
   transition: background-color 0.3s, color 0.3s;
 }
@@ -163,6 +165,7 @@ button:hover {
 /* NOTIFICATIONS */
 
 /* full-screen layer that sits on top of the scenes */
+/* z-index = which layer is on top. higher number wins */
 #popups {
   position: fixed;
   top: 0;
@@ -187,6 +190,7 @@ button:hover {
   animation: pop-in 0.3s;
 }
 
+/* ::before adds this little label above every notification without writing it in the js */
 .popup::before {
   content: "NOTIFICATION · now";
   display: block;
@@ -196,6 +200,7 @@ button:hover {
   margin-bottom: 4px;
 }
 
+/* keyframes = an animation. from is where it starts, to is where it ends */
 @keyframes pop-in {
   from {
     transform: scale(0.7);
@@ -273,6 +278,7 @@ button:hover {
   animation: flicker 1.5s infinite;
 }
 
+/* moves the text a few px in different directions really fast so it looks glitchy */
 @keyframes shake {
   0% { transform: translate(0, 0); }
   25% { transform: translate(-3px, 2px); }
@@ -342,6 +348,7 @@ button:hover {
 }
 
 /* PHONES AND SMALL SCREENS */
+/* everything in here only applies when the screen is 700px wide or less */
 @media (max-width: 700px) {
   .scene {
     padding: 28px;

@@ -7,21 +7,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <!-- fonts from google fonts: Space Grotesk for normal text, Space Mono for the "phone" parts -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
   <!-- BATTERY (stays in the corner on every scene) -->
+  <!-- the fill is a div inside the outline. js changes its width to show how much battery is left -->
   <div id="battery">
     <div id="battery-body">
       <div id="battery-fill"></div>
     </div>
     <p id="battery-text">100%</p>
   </div>
-  <p id="battery-status"></p>
+  <p id="battery-status"></p> <!-- empty on purpose, js writes "recharging..." in here -->
 
   <!-- SCENES (only one is "active" at a time) -->
   <main id="scenes">
+
+    <!-- all 6 scenes are in the html from the start, js just switches which one has the "active" class -->
 
     <!-- 0. INTRO -->
     <section class="scene active" id="intro">
@@ -95,6 +99,7 @@
   <div id="popups"></div>
 
   <!-- SOUND -->
+  <!-- loop = plays again when it ends. no autoplay because browsers block it until you click something -->
   <audio id="hum" loop>
     <source src="audio/hum.mp3" type="audio/mpeg">
   </audio>
@@ -105,6 +110,7 @@
     <source src="audio/calm.mp3" type="audio/mpeg">
   </audio>
 
+  <!-- script goes at the bottom so all the html above exists before the js tries to find it -->
   <script src="js/script.js"></script>
 </body>
 </html>
