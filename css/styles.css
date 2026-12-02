@@ -237,6 +237,33 @@ button:hover {
   border-bottom: 2px solid currentColor;
 }
 
+/* SOUND CONTROLS */
+
+#sound {
+  position: fixed;
+  bottom: 24px;
+  right: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+#muteBtn {
+  font-family: "Space Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  margin-top: 0;
+}
+
+#volume {
+  width: 100px;
+  accent-color: #f2f2f2; /* colours the slider */
+  cursor: pointer;
+}
+
 /* LOW BATTERY: the text starts shaking */
 .low h2 {
   animation: shake 0.3s infinite;
@@ -277,8 +304,13 @@ button:hover {
 }
 
 .calm #battery-text,
-.calm .day {
+.calm .day,
+.calm #sound {
   color: #1a1a1a;
+}
+
+.calm #volume {
+  accent-color: #1a1a1a;
 }
 
 /* DEAD: black screen on top of everything */
@@ -337,6 +369,17 @@ button:hover {
   #days {
     left: 28px;
     bottom: 24px;
+    gap: 12px;
+  }
+
+  #sound {
+    right: 18px;
+    bottom: 18px;
+    gap: 8px;
+  }
+
+  #volume {
+    width: 60px;
   }
 
   .popup {

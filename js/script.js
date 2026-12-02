@@ -14,6 +14,8 @@ let popupBox = document.querySelector("#popups");
 let hum = document.querySelector("#hum");
 let ping = document.querySelector("#ping");
 let calm = document.querySelector("#calm");
+let muteBtn = document.querySelector("#muteBtn");
+let volumeSlider = document.querySelector("#volume");
 
 // VARIABLES
 let currentScene = 0; // 0 = intro, 1 = Monday ... 5 = rest
@@ -26,6 +28,7 @@ let drainRates = [0, 0.1, 0.2, 0.3, 0.45, 0];
 // staying still recharges you
 let resting = false;
 let idleTimer;
+let muted = false;
 let typed = ""; // the letters the user has typed, to check for "sleep"
 let restDelay = 5000; // how long (ms) you have to do nothing before you start recharging
 
@@ -167,9 +170,8 @@ function updateBattery() {
   let brightness = 60 + battery * 0.4;
   scenesBox.style.filter = "saturate(" + battery + "%) brightness(" + brightness + "%)";
 
-  // less battery = louder hum (volume has to be between 0 and 1)
-  // e.g. 30% battery -> volume 0.7
-  hum.volume = (100 - battery) / 100;
+  // the hum gets louder as the battery drops
+  applyVolume();
 
   // give the body ONE state class so the CSS knows how to look
   if (currentScene == 5) {
@@ -183,6 +185,32 @@ function updateBattery() {
   } else {
     document.body.className = "";
   }
+}
+
+// set the volume of all three sounds from the slider and the mute button
+function applyVolume() {
+  let master = Number(volumeSlider.value); // the slider gives 0 to 1
+  if (muted) {
+    master = 0;
+  }
+
+  // less battery = louder hum (volume has to be between 0 and 1)
+  // e.g. 30% battery with the slider at 0.8 -> 0.7 * 0.8 = 0.56
+  hum.volume = (100 - battery) / 100 * master;
+  ping.volume = master;
+  calm.volume = master;
+}
+
+// the mute button switches the sound off and on
+function toggleMute() {
+  if (muted) {
+    muted = false;
+    muteBtn.textContent = "Sound on";
+  } else {
+    muted = true;
+    muteBtn.textContent = "Sound off";
+  }
+  applyVolume();
 }
 
 // runs every second: roll a random number to decide if a notification shows up
@@ -231,8 +259,8 @@ function closePopup(event) {
 
 // EVERY input goes through this function and costs battery
 function userDidSomething(event) {
-  // the intro, the rest scene and the buttons are free
-  if (currentScene == 0 || currentScene == 5 || event.target.tagName == "BUTTON") {
+  // the intro, the rest scene, the buttons and the volume slider are free
+  if (currentScene == 0 || currentScene == 5 || event.target.tagName == "BUTTON" || event.target.tagName == "INPUT") {
     return;
   }
 
@@ -273,6 +301,8 @@ function userDidSomething(event) {
 // EVENT LISTENERS
 startBtn.addEventListener("click", startWeek);
 againBtn.addEventListener("click", runAgain);
+muteBtn.addEventListener("click", toggleMute);
+volumeSlider.addEventListener("input", applyVolume); // "input" fires while you drag, "change" only when you let go
 document.addEventListener("click", userDidSomething);
 document.addEventListener("keydown", userDidSomething);
 document.addEventListener("wheel", userDidSomething);
